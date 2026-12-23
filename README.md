@@ -1,6 +1,8 @@
-# 🐦‍🔥 Discord Phoenix HEVC Fix
+# Discord Phoenix HEVC Fix – AMD Radeon Green Screen & Stream Flickering Fix
 
-An experimental, reversible PowerShell workaround for corrupted incoming video streams and webcams in Discord Phoenix on Windows. It disables cached H.265/HEVC hardware **decoding capabilities for Phoenix only**, while keeping H.264 and the cached encoder configuration intact. No client mod, driver replacement, registry change, administrator rights, or PC restart is required.
+An open-source, reversible PowerShell workaround for **green flickering, black screens, flashing brightness and corrupted incoming screen shares or webcam feeds in Discord Phoenix on Windows**, tested on an AMD Radeon RX 580 (Polaris). It disables cached H.265 (HEVC) DXVA hardware **decoding capabilities for Phoenix only**, allowing other negotiated codecs such as H.264 (AVC) to remain available. No client mod, driver replacement, registry change, administrator rights, or PC restart is required.
+
+This targets the **viewer-side** issue: other people's streams or cameras appear corrupted on your PC, even when your own outgoing stream looks normal. It is not a general Discord green-screen fix and does not change the encoder used to share your own screen.
 
 > 🤖 AI-assisted project: created with ChatGPT and based on real troubleshooting by [@nemorinxyz](https://github.com/nemorinxyz). See the [AI notice](#ai-notice).
 >
@@ -32,7 +34,11 @@ Incoming screen shares or cameras may flicker green, alternating between dark an
 | Hardware decoding | Yes | Yes |
 | Result | Corrupted/flashing video | Stream displayed normally |
 
-Observed on Windows with an AMD Radeon RX 580 (PCI vendor/device `1002:67df`), AMD Windows driver `31.0.21927.6001`, and Phoenix host build `2.0.101989`. The sanitized observations above are from the manual workaround, not a test of every version of this packaged script. No original user logs, identifiers or personal paths are included.
+Observed on Windows with an AMD Radeon RX 580 (PCI vendor/device `1002:67df`), AMD Windows driver `31.0.21927.6001`, and Phoenix host build `2.0.101989`. The sanitized observations above are from the manual workaround. On December 23, 2026, the project owner additionally reported that the corrected quick-install PowerShell command completed successfully on their Windows PC. This is single-device validation, not broad compatibility testing. No original user logs, identifiers or personal paths are included.
+
+If a mobile or web participant joining the call makes the corruption disappear, codec negotiation may have changed; the exact cause of that behavior has not been independently established. In the affected RX 580 case, the Phoenix logs identified `dxva h265` as the selected decoder. The workaround was followed by successful playback using H.264.
+
+Related community reports: [Discord Phoenix screensharing corruption (Reddit)](https://www.reddit.com/r/discordapp/comments/1yhujco/discord_phoenixs_screensharing_makes_a_glitched/). That discussion also covers outgoing encoder issues, which this tool is not designed to address.
 
 ## Requirements
 
@@ -141,6 +147,7 @@ The script does not patch executable files, inject code, replace Discord, instal
 - **Multiple matches:** Select the current installation from the menu, or pass `-CachePath`. `Check` and `-NoPrompt` require an explicit path when detection is ambiguous. The script won't edit multiple caches automatically.
 - **Unsupported schema/GPU:** The script intentionally refuses unrecognized layouts. `-AllowUntestedGpu` opts in to testing another GPU with the same known schema; it does not guarantee compatibility.
 - **Script blocked:** After independently reviewing the downloaded code, you can start a temporary PowerShell process with `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned` and unblock just this reviewed script using `Unblock-File .\phoenix-hevc-fix.ps1`. Do not change the machine-wide execution policy. If your organization disallows scripts, respect that policy.
+- **Is it my own stream or someone else's?** This workaround is for incoming video decoded on your Windows PC. If your viewers see corruption in your outgoing stream, the problem may instead be with capture or encoding. This tool deliberately leaves those settings alone.
 - **Still flickering / no video:** Restore and restart Discord. The official client may select DXVA regardless of cached capabilities. Do not repeatedly lock down directories or patch executables. Report the bug through Discord's official feedback controls.
 - **Already manually patched:** Status may report `NO` without a tool backup. Keep your original manual backup; `Apply` will not back up an already-disabled cache as if it were the original.
 
