@@ -43,6 +43,28 @@ Observed on Windows with an AMD Radeon RX 580 (PCI vendor/device `1002:67df`), A
 
 ## Installation
 
+### ⚡ Quick install (PowerShell)
+
+Close Discord completely, including its system tray icon. Open PowerShell as your normal user and paste this command. It downloads the script from a pinned GitHub commit, checks its SHA-256 integrity, and runs the automatic cache detection, backup and fix.
+
+```powershell
+$p = Join-Path $env:TEMP 'phoenix-hevc-fix.ps1'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nemorinxyz/discord-phoenix-hevc-fix/fae6ea334f5df170fd5de85d3f454e691f038262/phoenix-hevc-fix.ps1' -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne 'C6758287AF8D5F2512FB2D9F59D190BAF694AA8BA809F2D9A1E8FB3B8D005FF7') { throw 'Integrity check failed. Script not executed.' }; Unblock-File -LiteralPath $p -ErrorAction Stop; powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $p -Action Apply
+```
+
+Restart Discord normally once the command finishes. No administrator rights or Windows reboot are required.
+
+> 🔒 Review the [pinned PowerShell source](https://github.com/nemorinxyz/discord-phoenix-hevc-fix/blob/fae6ea334f5df170fd5de85d3f454e691f038262/phoenix-hevc-fix.ps1) before running it. The command verifies the exact downloaded version rather than executing whatever happens to be on the latest branch. It unblocks only the verified file and uses a process-scoped execution policy; it does not change system-wide policy. If your organization blocks script execution, respect that policy.
+
+To undo the quick install, close Discord and run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "$env:TEMP\phoenix-hevc-fix.ps1" -Action Restore
+```
+
+If the temporary script has been removed, download it again from the pinned source or use the manual installation below, then run `-Action Restore`.
+
+### Manual installation
+
 1. On GitHub, open **Code → Download ZIP**, extract the archive to a folder you can access, and open `phoenix-hevc-fix.ps1` in a text editor to review it.
 2. In File Explorer, open the extracted folder, right-click an empty area, then choose **Open in Terminal** (or open PowerShell and use `cd` to navigate there).
 3. Run a read-only status check:
