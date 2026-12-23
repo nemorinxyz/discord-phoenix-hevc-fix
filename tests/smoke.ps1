@@ -16,6 +16,15 @@ try {
     $originalHash = (Get-FileHash $path).Hash
     if ((& $script -Action Check) -ne 'YES') { throw 'Automatic discovery failed' }
     if ((& $script -Action Check -CachePath $path) -ne 'YES') { throw 'Initial check failed' }
+    $secondDir = Join-Path $root 'DiscordPhoenix\cache'
+    New-Item $secondDir -ItemType Directory -Force | Out-Null
+    $second = Join-Path $secondDir 'hw-caps-v1.json'
+    [IO.File]::WriteAllText($second, $fixture)
+    $ambiguousRejected = $false
+    try { & $script -Action Status -NoPrompt | Out-Null } catch { $ambiguousRejected = $_.Exception.Message -like '*Multiple caches found*' }
+    if (-not $ambiguousRejected) { throw 'Unattended discovery did not reject ambiguous caches' }
+    if ((& $script -Action Check -CachePath $path) -ne 'YES') { throw 'Explicit cache selection failed' }
+    Remove-Item -LiteralPath $second -Force
     & $script -Action Apply -CachePath $path -WhatIf
     if ((Get-FileHash $path).Hash -ne $originalHash) { throw 'WhatIf modified cache' }
     & $script -Action Apply -CachePath $path
