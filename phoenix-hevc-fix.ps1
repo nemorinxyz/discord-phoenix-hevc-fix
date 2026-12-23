@@ -90,7 +90,7 @@ function Write-CacheAtomic([string]$Path, [string]$Content, [bool]$ReadOnly) {
     try {
         [IO.File]::WriteAllText($temp, $Content, (New-Object System.Text.UTF8Encoding($false)))
         (Get-Item -LiteralPath $Path).IsReadOnly = $false
-        [IO.File]::Replace($temp, $Path, $null)
+        [IO.File]::Replace($temp, $Path, [NullString]::Value)
         (Get-Item -LiteralPath $Path).IsReadOnly = $ReadOnly
     } catch {
         if (Test-Path -LiteralPath $Path) { (Get-Item -LiteralPath $Path).IsReadOnly = $wasReadOnly }
@@ -138,7 +138,7 @@ if ($Action -eq 'Restore') {
         try {
             [IO.File]::Copy($backup, $temp, $false)
             (Get-Item -LiteralPath $p).IsReadOnly = $false
-            [IO.File]::Replace($temp, $p, $null)
+            [IO.File]::Replace($temp, $p, [NullString]::Value)
             (Get-Item -LiteralPath $p).IsReadOnly = $meta.originalReadOnly
         } catch {
             if (Test-Path -LiteralPath $p) { (Get-Item -LiteralPath $p).IsReadOnly = $wasReadOnly }
