@@ -48,12 +48,12 @@ Observed on Windows with an AMD Radeon RX 580 (PCI vendor/device `1002:67df`), A
 Close Discord completely, including its system tray icon. Open PowerShell as your normal user and paste this command. It downloads the script from a pinned GitHub commit, checks its SHA-256 integrity, and runs the automatic cache detection, backup and fix.
 
 ```powershell
-$p = Join-Path $env:TEMP 'phoenix-hevc-fix.ps1'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nemorinxyz/discord-phoenix-hevc-fix/fae6ea334f5df170fd5de85d3f454e691f038262/phoenix-hevc-fix.ps1' -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne 'C6758287AF8D5F2512FB2D9F59D190BAF694AA8BA809F2D9A1E8FB3B8D005FF7') { throw 'Integrity check failed. Script not executed.' }; Unblock-File -LiteralPath $p -ErrorAction Stop; powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $p -Action Apply
+$p = Join-Path $env:TEMP 'phoenix-hevc-fix.ps1'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nemorinxyz/discord-phoenix-hevc-fix/591159b513e8025a3bd02ada2471c11b5769aedd/phoenix-hevc-fix.ps1' -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '57374CF3C1ACDA708D2F6E618DF49263B875EB1A4F22B06D5D102DB49D1D07EA') { throw 'Integrity check failed. Script not executed.' }; Unblock-File -LiteralPath $p -ErrorAction Stop; powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $p -Action Apply
 ```
 
-Restart Discord normally once the command finishes. No administrator rights or Windows reboot are required.
+If multiple Phoenix caches are found, select the currently used installation from the numbered menu; enter `0` to cancel. Restart Discord normally once the command finishes. No administrator rights or Windows reboot are required.
 
-> 🔒 Review the [pinned PowerShell source](https://github.com/nemorinxyz/discord-phoenix-hevc-fix/blob/fae6ea334f5df170fd5de85d3f454e691f038262/phoenix-hevc-fix.ps1) before running it. The command verifies the exact downloaded version rather than executing whatever happens to be on the latest branch. It unblocks only the verified file and uses a process-scoped execution policy; it does not change system-wide policy. If your organization blocks script execution, respect that policy.
+> 🔒 Review the [pinned PowerShell source](https://github.com/nemorinxyz/discord-phoenix-hevc-fix/blob/591159b513e8025a3bd02ada2471c11b5769aedd/phoenix-hevc-fix.ps1) before running it. The command verifies the exact downloaded version rather than executing whatever happens to be on the latest branch. It unblocks only the verified file and uses a process-scoped execution policy; it does not change system-wide policy. If your organization blocks script execution, respect that policy.
 
 To undo the quick install, close Discord and run:
 
@@ -93,8 +93,9 @@ If Windows blocks a downloaded script, review its contents first. See [Troublesh
 | `-Action Apply` | Validate the schema and GPU, back up the original, edit the decoder fields and mark the cache read-only. |
 | `-Action Restore` | Restore exact original bytes and the original read-only state, after verifying the backup key and hash. |
 | `-WhatIf` | Preview a write without making changes. |
+| `-NoPrompt` | Do not ask for a cache selection; stop if multiple caches exist. Useful for unattended runs. |
 
-The script searches known per-user Discord/Phoenix installation folders under `%LOCALAPPDATA%`. If multiple caches exist, it stops rather than guessing; select the appropriate path manually:
+The script searches known per-user Discord/Phoenix installation folders under `%LOCALAPPDATA%`. If multiple caches exist, the script prompts you to select one instead of guessing. For unattended use, specify `-CachePath` or `-NoPrompt` (which fails safely on ambiguity):
 
 ```powershell
 .\phoenix-hevc-fix.ps1 -Action Apply -CachePath "$env:LOCALAPPDATA\Discord\phoenix\hw-caps-v1.json"
@@ -137,7 +138,7 @@ The script does not patch executable files, inject code, replace Discord, instal
 ## Troubleshooting
 
 - **Cache not found:** Launch Phoenix and watch a stream. The path normally resembles `%LOCALAPPDATA%\Discord\phoenix\hw-caps-v1.json`. The cache may move as Discord changes. Use `-CachePath` if needed.
-- **Multiple matches:** Choose the cache from your active installation with `-CachePath`. The script won't edit multiple caches automatically.
+- **Multiple matches:** Select the current installation from the menu, or pass `-CachePath`. `Check` and `-NoPrompt` require an explicit path when detection is ambiguous. The script won't edit multiple caches automatically.
 - **Unsupported schema/GPU:** The script intentionally refuses unrecognized layouts. `-AllowUntestedGpu` opts in to testing another GPU with the same known schema; it does not guarantee compatibility.
 - **Script blocked:** After independently reviewing the downloaded code, you can start a temporary PowerShell process with `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned` and unblock just this reviewed script using `Unblock-File .\phoenix-hevc-fix.ps1`. Do not change the machine-wide execution policy. If your organization disallows scripts, respect that policy.
 - **Still flickering / no video:** Restore and restart Discord. The official client may select DXVA regardless of cached capabilities. Do not repeatedly lock down directories or patch executables. Report the bug through Discord's official feedback controls.
