@@ -48,12 +48,12 @@ Observed on Windows with an AMD Radeon RX 580 (PCI vendor/device `1002:67df`), A
 Close Discord completely, including its system tray icon. Open PowerShell as your normal user and paste this command. It downloads the script from a pinned GitHub commit, checks its SHA-256 integrity, and runs the automatic cache detection, backup and fix.
 
 ```powershell
-$p = Join-Path $env:TEMP 'phoenix-hevc-fix.ps1'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nemorinxyz/discord-phoenix-hevc-fix/591159b513e8025a3bd02ada2471c11b5769aedd/phoenix-hevc-fix.ps1' -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne '57374CF3C1ACDA708D2F6E618DF49263B875EB1A4F22B06D5D102DB49D1D07EA') { throw 'Integrity check failed. Script not executed.' }; Unblock-File -LiteralPath $p -ErrorAction Stop; powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $p -Action Apply
+$p = Join-Path $env:TEMP 'phoenix-hevc-fix.ps1'; Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/nemorinxyz/discord-phoenix-hevc-fix/97bed6ed7b378b09e76997c4a242599683ea582e/phoenix-hevc-fix.ps1' -OutFile $p -ErrorAction Stop; if ((Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash -ne 'D94E76C4926B73E7BB6267C37A52E483474DEE2FBE6CA2184A5F6CE825630084') { throw 'Integrity check failed. Script not executed.' }; Unblock-File -LiteralPath $p -ErrorAction Stop; powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File $p -Action Apply
 ```
 
 If multiple Phoenix caches are found, select the currently used installation from the numbered menu; enter `0` to cancel. Restart Discord normally once the command finishes. No administrator rights or Windows reboot are required.
 
-> 🔒 Review the [pinned PowerShell source](https://github.com/nemorinxyz/discord-phoenix-hevc-fix/blob/591159b513e8025a3bd02ada2471c11b5769aedd/phoenix-hevc-fix.ps1) before running it. The command verifies the exact downloaded version rather than executing whatever happens to be on the latest branch. It unblocks only the verified file and uses a process-scoped execution policy; it does not change system-wide policy. If your organization blocks script execution, respect that policy.
+> 🔒 Review the [pinned PowerShell source](https://github.com/nemorinxyz/discord-phoenix-hevc-fix/blob/97bed6ed7b378b09e76997c4a242599683ea582e/phoenix-hevc-fix.ps1) before running it. The command verifies the exact downloaded version rather than executing whatever happens to be on the latest branch. It unblocks only the verified file and uses a process-scoped execution policy; it does not change system-wide policy. If your organization blocks script execution, respect that policy.
 
 To undo the quick install, close Discord and run:
 
