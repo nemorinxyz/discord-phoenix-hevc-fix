@@ -1,0 +1,5 @@
+*.bak
+*.meta.json
+*.tmp
+hw-caps-v1.json
+*.log
