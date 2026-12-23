@@ -11,7 +11,8 @@ param(
     [ValidateSet('Status','Check','Apply','Restore')]
     [string]$Action = 'Status',
     [string]$CachePath,
-    [switch]$AllowUntestedGpu
+    [switch]$AllowUntestedGpu,
+    [switch]$NoPrompt
 )
 $ErrorActionPreference = 'Stop'
 
@@ -36,7 +37,20 @@ function Find-Cache {
     ) | Sort-Object -Unique)
     if (@($hits).Count -eq 0) { throw 'Phoenix cache not found. Open Phoenix, watch a stream, then retry. You can also specify -CachePath.' }
     if (@($hits).Count -gt 1) {
-        throw ('Multiple caches found. Select one with -CachePath:' + [Environment]::NewLine + ($hits -join [Environment]::NewLine))
+        if ($NoPrompt -or $Action -eq 'Check') {
+            throw ('Multiple caches found. Select one with -CachePath:' + [Environment]::NewLine + ($hits -join [Environment]::NewLine))
+        }
+        Write-Host 'Multiple Phoenix caches found. Select the one used by your current Discord installation:'
+        for ($i = 0; $i -lt $hits.Count; $i++) {
+            Write-Host ('  {0}. {1}' -f ($i + 1), $hits[$i])
+        }
+        Write-Host 'Enter 0 to cancel without making any changes.'
+        $choice = 0
+        $selection = Read-Host 'Select cache number'
+        if (-not [int]::TryParse($selection, [ref]$choice) -or $choice -lt 1 -or $choice -gt $hits.Count) {
+            throw 'No valid cache selected. No changes were made.'
+        }
+        return $hits[$choice - 1]
     }
     return $hits[0]
 }
